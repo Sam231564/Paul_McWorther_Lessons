@@ -1,0 +1,60 @@
+int br=9600;    // Baud Rate. At which speed the arduino communicates with the PC. in transmissions per seconds. Needs to be set in Arduino IDE Serial Monitor Settings and must be equal to this vaule.
+int usrVal;   // variable for user input. 0 to 10.
+int redPin=10;  // must be an analog pin (with the ~ symbol)
+
+int writeVal;   // variable for LED brightness control. Simulated analog signal value must be between 0 to 255.
+float numVolt;  // Calculation for the output voltage defined by writeVal. Formula: 5v/writeVal. Set as float to be able to display partial numbers.
+
+String error="Error. Value is not between 0 and 10.";   // Error message. Shows up, when the user picks a number outside the desired spectrum.
+
+int waitT1=5000;    // wait time in milli seconds (1/1000 of a Second)
+
+void setup() {
+  // put your setup code here, to run once:
+analogWrite(redPin,writeVal);   // Writes a simulated analog signal. pin must have a ~ symbol. Value must be between 0 and 255.
+pinMode(redPin,OUTPUT);   // Sets the pin as output. Used to power or control devices.
+Serial.begin(br);   // Starts communication between the Arduino and the PC.
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+Serial.println("Configure LED brightness by choosing a value from 0 to 10.");   // Innitial message, telling the User what to expect.
+while(Serial.available()==0)  {   // loops continuosly as long as no message is sent by user. The loop is empty, thus it does nothing until an Input is made.
+}
+usrVal=Serial.parseInt();   // needed for the program to wait for user input. Without this, the program would loop non stop.
+                            // Serial.parseInt() should come right after the "While(Serial.available()==0)" line to make sure all follow up Steps are executed.
+if(usrVal==1) {
+  writeVal=1;   // This makes sure that user input 1 doesn't equal 0.
+  }
+  else if(usrVal>10) {    // This makes sure, that the user can't pick a number larger than the desired input range.
+  Serial.println(error);    // Prints error message, informing the user what happened.
+  usrVal=10;    // Sets user Value to maximum
+  writeVal=255;   // Sets analog output value to maximum
+  Serial.println("LED brightness set to maximum.");   // Informs the user what the program did
+  }
+  else if(usrVal<0) {   // This makes sure, that the user can't pick a number smaller than the desired input range.
+  Serial.println(error);    // Prints error message, informing the user what happened.
+  usrVal=0;   // Sets user value to minimum
+  writeVal=0;   // Sets analog output value to minimum
+  Serial.println("LED has been turned off.");   // Informs the user what the program did
+  }
+  else {    // If user value is in between 0 and 10 and not 1, this is executed.
+  // writeVal=pow(4,(usrVal/2.5))-1;   // Exponential formula for better brightness control. 4^x = 0 to 255. x = 0 to 4 = 0 to 10 / 2.5
+  writeVal=pow(2,(usrVal/1.25))-1;   // Exponential formula for better brightness control. 2^x = 0 to 255. x = 0 to 8 = 0 to 10 / 1.25
+  }
+analogWrite(redPin,writeVal);   // Sends a simulated analog signal to the desired pin with the desired value.
+
+numVolt=5./255*(writeVal);    // calculating effective Volts from digital value. 0 to 5 v = 0 to 255. effective Volt output is Ueff = Umax/255 x writeVal. 
+
+// This block is for the user to read what is happening. This is useful for debugging or tweaking code to get and confirm desired results.
+Serial.print("Your LED brightness value is: ");   // Explains to the user what value is shown to him in the serial monitor
+Serial.println(usrVal);   // prints user input into the serial monitor and then starts a new line. (The "ln" after the "print")
+Serial.print("The Arduino output value on pin ");   // Explains to the user what value is shown to him in the serial monitor
+Serial.print(redPin);   // adds the pin number as variable into the text. 
+Serial.print(" is: ");
+Serial.println(writeVal);   // prints analog write value into the serial monitor and then starts a new line. (The "ln" after the "print")
+Serial.print("The output Voltage is: ");   // Explains to the user what value is shown to him in the serial monitor
+Serial.println(numVolt);   // prints the value of the simulated analog signal in Volts into the serial monitor and then starts a new line. (The "ln" after the "print")
+Serial.println();   // Extra space between individual loops.
+
+}
